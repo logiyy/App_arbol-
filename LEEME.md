@@ -40,7 +40,7 @@ Si sale una ❌ roja, entra a la ejecución, copia el error y pásamelo.
 
 **Programa de la ESP32 (Arduino IDE):**
 1. Placa: **ESP32C3 Dev Module** (núcleo ESP32 de Espressif, versión 3.x).
-2. Biblioteca: **FastLED** (Herramientas → Administrar bibliotecas).
+2. Biblioteca: **Adafruit NeoPixel** (Herramientas → Administrar bibliotecas). Ya no se usa FastLED: con la ESP32-C3 no mandaba señal a la tira.
 3. Herramientas → **Partition Scheme: "Minimal SPIFFS (1.9MB APP with OTA)"**.
 4. Herramientas → **USB CDC On Boot: Enabled**.
 5. Programa → **Exportar binario compilado**. En la carpeta del programa aparece `build/…/arbol_ble.ino.merged.bin` (es el "completo").
@@ -63,18 +63,20 @@ Si sale una ❌ roja, entra a la ejecución, copia el error y pásamelo.
 
 ## 4. Datos de la tira (si tu árbol es distinto)
 
-Están al inicio de `app/lib/ble.dart`. Cámbialos ahí y vuelve a compilar la app:
+Están al inicio de `firmware/arbol_ble/arbol_ble.ino`. Cámbialos ahí; GitHub vuelve a compilar solo:
 
 | Dato | De fábrica | Para qué |
 |---|---|---|
-| `numeroDeLeds` | 81 | LEDs de la tira sin contar el P0. Si hay más de 81, los que sobran repiten la secuencia. |
-| `primerLedTraductor` | false | `true` si pusiste el primer LED con el diodo 1N4148 (P0). |
-| `limiteCorrienteMA` | 900 | Corriente máxima de las luces. |
+| `NUM_LEDS` | 200 | LEDs de la tira. Pon el número real: si pones de más no pasa nada, pero las luces se ven más tenues porque el programa cuenta corriente de LEDs que no existen. Después del foco 81 se repite la secuencia. |
+| `USAR_P0` | 0 | `1` si pusiste el primer LED con el diodo 1N4148 (P0). |
+| `PIN_LED` / `PIN_SERVO` | 10 / 7 | Pines de la tira y del servo. |
+
+El límite de corriente de las luces (900 mA) lo manda la app; está al inicio de `app/lib/ble.dart` (`limiteCorrienteMA`). Como NeoPixel no limita la corriente solo, el programa calcula cuánto pide la tira y baja el brillo para no pasarse.
 
 ## 5. Cuidado de la corriente (ya viene así)
 
 - Bluetooth BLE a 0 dBm: consume poco y alcanza unos 10 m.
-- Luces limitadas a 900 mA y brillo de 60 % de fábrica (se cambia en Ajustes).
+- Luces limitadas a 900 mA (el programa baja el brillo solo si hace falta) y brillo de 60 % de fábrica (se cambia en Ajustes).
 - Las luces solo se vuelven a mandar a la tira cuando algo cambia: menos parpadeos raros.
 - El servo nunca brinca: arranca y frena suave, y no pasa de ±35° para no jalar los cables.
 - Usa un **cargador USB-A de 5 V y 2 A** con cable USB-A a tipo C. Los cargadores tipo C a tipo C no mandan corriente a este conector.

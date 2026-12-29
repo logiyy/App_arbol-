@@ -8,6 +8,8 @@ jobs:
   esp32:
     name: Programa de la ESP32 (.bin)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -20,7 +22,7 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.0.7
           arduino-cli lib update-index
-          arduino-cli lib install "FastLED@3.9.9"
+          arduino-cli lib install "Adafruit NeoPixel@1.12.3"
 
       - name: Compilar
         run: |
@@ -53,6 +55,17 @@ jobs:
         with:
           name: programa-esp32
           path: salida/*.bin
+
+      - name: Guardar los .bin en la rama "compilados-esp32" (para descargarlos directo)
+        run: |
+          cd salida
+          git init -q
+          git checkout -q -b compilados-esp32
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add *.bin
+          git commit -q -m "Programa compilado de ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" compilados-esp32
 
   app:
     name: App Android (.apk)
