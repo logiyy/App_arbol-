@@ -57,6 +57,8 @@ jobs:
   app:
     name: App Android (.apk)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -92,3 +94,14 @@ jobs:
         with:
           name: app-android
           path: salida/Arbol_navideno.apk
+
+      - name: Guardar el APK en la rama "compilados" (para descargarlo directo)
+        run: |
+          cd salida
+          git init -q
+          git checkout -q -b compilados
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add Arbol_navideno.apk
+          git commit -q -m "APK compilada de ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" compilados
